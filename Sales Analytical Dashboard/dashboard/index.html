@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sales Analytical Dashboard — Interactive BI solution for analyzing sales performance, customer behavior, and product profitability across Indian markets.">
+    <title>Sales Analytical Dashboard | Business Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">📊</div>
+                <span class="logo-text">SalesDash</span>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-page="executive" id="nav-executive">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Executive</span>
+            </li>
+            <li class="nav-item" data-page="customer" id="nav-customer">
+                <span class="nav-icon">👥</span>
+                <span class="nav-label">Customers</span>
+            </li>
+            <li class="nav-item" data-page="product" id="nav-product">
+                <span class="nav-icon">📦</span>
+                <span class="nav-label">Products</span>
+            </li>
+            <li class="nav-item" data-page="regional" id="nav-regional">
+                <span class="nav-icon">🗺️</span>
+                <span class="nav-label">Regional</span>
+            </li>
+            <li class="nav-item" data-page="analytics" id="nav-analytics">
+                <span class="nav-icon">📈</span>
+                <span class="nav-label">Analytics</span>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="sidebar-info">Sales Analytics v2.0</div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <button class="menu-toggle" id="menuToggle">☰</button>
+                <h1 class="page-title" id="pageTitle">Executive Dashboard</h1>
+            </div>
+            <div class="top-bar-right">
+                <div class="filter-group">
+                    <select id="filterYear" class="filter-select">
+                        <option value="all">All Years</option>
+                    </select>
+                    <select id="filterRegion" class="filter-select">
+                        <option value="all">All Regions</option>
+                    </select>
+                    <select id="filterCategory" class="filter-select">
+                        <option value="all">All Categories</option>
+                    </select>
+                    <select id="filterSegment" class="filter-select">
+                        <option value="all">All Segments</option>
+                    </select>
+                </div>
+                <button class="btn-reset" id="resetFilters" title="Reset Filters">↻</button>
+            </div>
+        </header>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner">
+                <div class="spinner-ring"></div>
+                <p>Loading Dashboard...</p>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- EXECUTIVE DASHBOARD -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="page active" id="page-executive">
+            <!-- KPI Cards Row -->
+            <div class="kpi-row">
+                <div class="kpi-card" id="kpi-revenue">
+                    <div class="kpi-icon revenue-icon">💰</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Total Revenue</span>
+                        <span class="kpi-value" id="kpiRevenue">₹0</span>
+                        <span class="kpi-change positive" id="kpiRevenueChange">+0%</span>
+                    </div>
+                </div>
+                <div class="kpi-card" id="kpi-profit">
+                    <div class="kpi-icon profit-icon">📈</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Total Profit</span>
+                        <span class="kpi-value" id="kpiProfit">₹0</span>
+                        <span class="kpi-change positive" id="kpiProfitChange">+0%</span>
+                    </div>
+                </div>
+                <div class="kpi-card" id="kpi-margin">
+                    <div class="kpi-icon margin-icon">📊</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Profit Margin</span>
+                        <span class="kpi-value" id="kpiMargin">0%</span>
+                        <span class="kpi-change" id="kpiMarginStatus">—</span>
+                    </div>
+                </div>
+                <div class="kpi-card" id="kpi-orders">
+                    <div class="kpi-icon orders-icon">🛒</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Total Orders</span>
+                        <span class="kpi-value" id="kpiOrders">0</span>
+                        <span class="kpi-change positive" id="kpiOrdersChange">+0%</span>
+                    </div>
+                </div>
+                <div class="kpi-card" id="kpi-customers">
+                    <div class="kpi-icon customers-icon">👥</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Customers</span>
+                        <span class="kpi-value" id="kpiCustomers">0</span>
+                        <span class="kpi-change positive" id="kpiCustomersChange">+0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="charts-row">
+                <div class="chart-card wide">
+                    <div class="chart-header">
+                        <h3>Monthly Revenue Trend</h3>
+                        <div class="chart-actions">
+                            <button class="chart-btn active" data-trend="revenue">Revenue</button>
+                            <button class="chart-btn" data-trend="profit">Profit</button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="revenueTrendChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Revenue by Region</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="regionRevenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Revenue by Category</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="categoryRevenueChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Profit by Category</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="categoryProfitChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Top 10 Products</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="topProductsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- CUSTOMER DASHBOARD -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="page" id="page-customer">
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Customer Segmentation</h3></div>
+                    <div class="chart-body"><canvas id="segmentationChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Customer Lifetime Value (Top 15)</h3></div>
+                    <div class="chart-body"><canvas id="clvChart"></canvas></div>
+                </div>
+            </div>
+            <div class="charts-row">
+                <div class="chart-card wide">
+                    <div class="chart-header"><h3>Top 20 Customers by Revenue</h3></div>
+                    <div class="chart-body table-body">
+                        <table class="data-table" id="topCustomersTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th><th>Customer</th><th>Segment</th>
+                                    <th>Revenue</th><th>Profit</th><th>Orders</th><th>AOV</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Repeat Customer Analysis</h3></div>
+                    <div class="chart-body"><canvas id="repeatCustomerChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- PRODUCT DASHBOARD -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="page" id="page-product">
+            <div class="charts-row">
+                <div class="chart-card wide">
+                    <div class="chart-header"><h3>Best Selling Products (by Revenue)</h3></div>
+                    <div class="chart-body"><canvas id="bestProductsChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Category Performance</h3></div>
+                    <div class="chart-body"><canvas id="categoryPerfChart"></canvas></div>
+                </div>
+            </div>
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Product Profitability (Margin %)</h3></div>
+                    <div class="chart-body"><canvas id="productProfitChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Sub-Category Revenue</h3></div>
+                    <div class="chart-body"><canvas id="subCategoryChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Payment Mode Distribution</h3></div>
+                    <div class="chart-body"><canvas id="paymentModeChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- REGIONAL DASHBOARD -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="page" id="page-regional">
+            <div class="charts-row">
+                <div class="chart-card wide">
+                    <div class="chart-header"><h3>Region-wise Revenue & Profit</h3></div>
+                    <div class="chart-body"><canvas id="regionDetailChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Revenue Share by Region</h3></div>
+                    <div class="chart-body"><canvas id="regionShareChart"></canvas></div>
+                </div>
+            </div>
+            <div class="charts-row">
+                <div class="chart-card wide">
+                    <div class="chart-header"><h3>State-wise Revenue (Top 15)</h3></div>
+                    <div class="chart-body"><canvas id="stateRevenueChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Regional Performance Table</h3></div>
+                    <div class="chart-body table-body">
+                        <table class="data-table" id="regionalTable">
+                            <thead>
+                                <tr>
+                                    <th>Region</th><th>Revenue</th><th>Profit</th>
+                                    <th>Margin %</th><th>Orders</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- ADVANCED ANALYTICS DASHBOARD -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="page" id="page-analytics">
+            <div class="charts-row">
+                <div class="chart-card wide">
+                    <div class="chart-header"><h3>Sales Forecast (3-Month Moving Average)</h3></div>
+                    <div class="chart-body"><canvas id="forecastChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Year-over-Year Growth</h3></div>
+                    <div class="chart-body"><canvas id="yoyGrowthChart"></canvas></div>
+                </div>
+            </div>
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Pareto Analysis (80/20 Rule)</h3></div>
+                    <div class="chart-body"><canvas id="paretoChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header"><h3>ABC Product Classification</h3></div>
+                    <div class="chart-body"><canvas id="abcChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header"><h3>Monthly Growth Rate %</h3></div>
+                    <div class="chart-body"><canvas id="momGrowthChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tooltip -->
+    <div class="custom-tooltip" id="customTooltip"></div>
+
+    <script src="data-processor.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
